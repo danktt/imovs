@@ -1,0 +1,76 @@
+// schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // Usando PostgreSQL conforme a Directive para suportar JSONB nativamente
+}
+
+// 1. O CORE: A Identidade Única (The Single Source of Truth)
+model Property {
+  id             String          @id @default(cuid())
+  
+  // Hash System p/ Evitar Duplicação
+  postalCode     String          @map("postal_code")
+  streetNumber   String          @map("street_number")
+  totalArea      Float           @map("total_area")
+  
+  // Informações da Propriedade
+  propertyType   String          // 'Terreno', 'Casa', 'Apartamento'
+  location       String          // 'Três Lagoas, MS', 'Bairro XYZ'
+  rooms          Int?            @default(0)
+  bathrooms      Int?            @default(0)
+  parkingSpaces  Int?            @default(0)
+  
+  // Informações Financeiras e Descritivas (Master Data)
+  basePrice      Float?          // Preço consolidado ou o mais barato encontrado
+  condoFee       Float?          @map("condo_fee") // Condomínio
+  propertyTax    Float?          @map("property_tax") // IPTU
+  description    String?         @db.Text
+  images         String[]        // Array de fotos em HD
+  
+  // AI/Market Data
+  marketStatus   String          @default("active") // 'active', 'sold', 'fake'
+  priceHistory   Json?           @map("price_history") // Tracking em JSONB para o Recharts (Ex: { "11/2023": 450000, "12/2023": 440000 })
+  isOpportunity  Boolean         @default(false)
+  
+  // Relacionamentos
+  listingSources ListingSource[] // 1 Imóvel, Múltiplas Imobiliárias anunciando
+  
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  // Constraint Rigorosa Zillow-Grade (O Segredo do Antigravity)
+  // Garante que não teremos duas linhas para o "Lote 300m² na Rua X"
+  @@unique([postalCode, streetNumber, totalArea], name: "property_identity_hash")
+  @@index([location])
+  @@index([marketStatus])
+  @@map("properties")
+}
+
+// 2. A FONTE DE DADOS: Onde o Imóvel foi visto (Spiders / Scrapers)
+model ListingSource {
+  id             String    @id @default(cuid())
+  
+  // O Imóvel Real Pertencente
+  propertyId     String    @map("property_id")
+  property       Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  
+  // Dados de Origem
+  agencyName     String    @map("agency_name") // "Imobiliária Líder"
+  agencyLogo     String?   @map("agency_logo")
+  sourceUrl      String    @unique @map("source_url") // O link original do anúncio não pode repetir
+  listedPrice    Float     @map("listed_price") // O preço que esta imobiliária está cobrando
+  
+  // Metadados do Scraper ("Ghost Hunter")
+  lastSeenStatus String    @default("active") // 200 OK ou 404/301
+  lastScrapedAt  DateTime  @default(now()) @map("last_scraped_at")
+  scrapedTitle   String?   @map("scraped_title")
+  
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([propertyId])
+  @@map("listing_sources")
+}

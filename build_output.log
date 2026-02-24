@@ -1,0 +1,29 @@
+
+> new-project-imo@0.1.0 build
+> next build
+
+▲ Next.js 16.1.6 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.3s
+  Running TypeScript ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/7) ...
+  Generating static pages using 7 workers (1/7) 
+  Generating static pages using 7 workers (3/7) 
+  Generating static pages using 7 workers (5/7) 
+⨯ useSearchParams() should be wrapped in a suspense boundary at page "/dashboard". Read more: https://nextjs.org/docs/messages/missing-suspense-with-csr-bailout
+    at Q (/Users/isaescaraber/New-project-imo/.next/server/chunks/ssr/_6589f155._.js:2:2111)
+    at o (/Users/isaescaraber/New-project-imo/.next/server/chunks/ssr/_6589f155._.js:4:5284)
+    at /Users/isaescaraber/New-project-imo/.next/server/chunks/ssr/_6589f155._.js:4:6575
+    at an (/Users/isaescaraber/New-project-imo/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:84360)
+    at ai (/Users/isaescaraber/New-project-imo/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86179)
+    at ai (/Users/isaescaraber/New-project-imo/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:104708)
+    at al (/Users/isaescaraber/New-project-imo/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:107953)
+    at as (/Users/isaescaraber/New-project-imo/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:105368)
+    at am (/Users/isaescaraber/New-project-imo/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:112882)
+    at au (/Users/isaescaraber/New-project-imo/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109985)
+Error occurred prerendering page "/dashboard". Read more: https://nextjs.org/docs/messages/prerender-error
+Export encountered an error on /dashboard/page: /dashboard, exiting the build.
+⨯ Next.js build worker exited with code: 1 and signal: null
